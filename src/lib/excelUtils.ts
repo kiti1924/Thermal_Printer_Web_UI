@@ -9,9 +9,13 @@ export interface ExcelFormatOptions {
   fontSize: number;
 }
 
+export function isLoopColumn(key: string): boolean {
+  return key.trim().toLowerCase() === "loop";
+}
+
 export function formatExcelRow(row: any, options: ExcelFormatOptions): string {
   const { isCompact, excelShowKey, excelAutoWrap, font, fontSize } = options;
-  const entries = Object.entries(row).filter(([k]) => k.toLowerCase() !== "loop");
+  const entries = Object.entries(row).filter(([k]) => !isLoopColumn(k));
   
   if (!isCompact) {
     return entries.map(([k, v]) => excelShowKey ? `${k}: ${v}` : `${v}`).join("\n");
@@ -71,7 +75,7 @@ export function parseExcelFile(file: File): Promise<any[]> {
         
         const expandedData: any[] = [];
         json.forEach(row => {
-          const loopKey = Object.keys(row).find(k => k.toLowerCase() === "loop");
+          const loopKey = Object.keys(row).find(isLoopColumn);
           const loopCount = loopKey ? (parseInt(row[loopKey]) || 1) : 1;
           
           // Split columns by semicolon
@@ -79,7 +83,7 @@ export function parseExcelFile(file: File): Promise<any[]> {
           let maxSegments = 1;
           
           Object.entries(row).forEach(([k, v]) => {
-            if (k.toLowerCase() === "loop") return;
+            if (isLoopColumn(k)) return;
             const rawSegments = String(v).split(";");
             const expandedSegments: string[] = [];
             rawSegments.forEach(seg => {

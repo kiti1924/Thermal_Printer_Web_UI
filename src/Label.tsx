@@ -4,7 +4,7 @@ import { useLabelState } from "./components/label/useLabelState";
 import { LabelCanvas } from "./components/label/LabelCanvas";
 import { PreviewLabel } from "./components/label/PreviewLabel";
 import { TextAlign, LengthSelect, FontSelect, FontSizeInput, PaddingInput } from "./components/label/LabelControls";
-import { parseExcelFile, formatExcelRow } from "./lib/excelUtils";
+import { parseExcelFile, formatExcelRow, isLoopColumn } from "./lib/excelUtils";
 import { measureTextWidth } from "./lib/measureText";
 import { combineImages, addTopMargin } from "./lib/imageUtils";
 
@@ -37,7 +37,7 @@ export function LabelMaker() {
     }
     let overflow = false;
     for (const row of excelData.slice(0, 50)) {
-      const entries = Object.entries(row).filter(([k]) => k.toLowerCase() !== "loop");
+      const entries = Object.entries(row).filter(([k]) => !isLoopColumn(k));
       for (const [k, v] of entries) {
         const cleanV = String(v).replace(/\r?\n/g, " ");
         const segment = state.excelShowKey ? `${k}: ${cleanV}` : cleanV;
